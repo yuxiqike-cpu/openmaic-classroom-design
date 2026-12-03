@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S03</title>
+<style>
+body{background:#fff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#1E293B}
+.s-title{height:52px;display:flex;align-items:center;padding:0 22px;font-size:21px;font-weight:800}
+.s-art{position:absolute;left:0;top:52px;width:1000px;height:450px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.row{opacity:0;transform:translateY(24px) scale(.92);transition:all .6s cubic-bezier(.34,1.56,.64,1)}
+.row.on{opacity:1;transform:none}
+#answer{font-size:30px;font-weight:800;color:#10B981}
+#formula{font-size:54px;font-weight:900;color:#8B5CF6;border:4px solid #8B5CF6;border-radius:24px;padding:14px 34px;background:#F5F3FF}
+#calc{font-size:34px;font-weight:800;color:#0EA5E9}
+.stickers{position:absolute;inset:0;pointer-events:none}
+.s-pills{position:absolute;left:0;top:502px;width:1000px;height:60px;display:flex;align-items:center;justify-content:center;gap:14px}
+.s-pills span{border:2px solid #E5E7EB;border-radius:999px;padding:6px 18px;font-weight:700;color:#64748B;transition:all .4s}
+.s-pills span.on{background:#F5F3FF;border-color:#8B5CF6;color:#6D28D9;transform:translateY(-3px) scale(1.08)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="s-title">七十二法则</div>
+  <div class="s-art">
+    <div class="row" id="answer">年利率 10%：第 8 年翻倍</div>
+    <div class="row" id="formula">72 ÷ 年利率 ≈ 翻倍年数</div>
+    <div class="row" id="calc">72 ÷ 10 ≈ 7</div>
+    <div class="stickers"></div>
+  </div>
+  <div class="s-pills"><span>一年一年试</span><span>一步估出来</span></div>
+</div>
+<script type="application/json" id="scene-data">/*__SCENE_DATA__*/</script>
+<script>
+/*__RUNTIME__*/
+</script>
+</body>
+</html>

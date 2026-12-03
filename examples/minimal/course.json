@@ -1,0 +1,312 @@
+{
+  "title": "复利是什么（示例）",
+  "audience": "初中生",
+  "minutes": 1.9,
+  "mode": "practice",
+  "thinkSec": 15,
+  "description": "三幕最小示例：图表动画 + 思考留白，动手练习（放在幕末），结论揭晓。",
+  "colorSystem": {
+    "concept": {
+      "color": "#0EA5E9",
+      "label": "概念"
+    },
+    "case": {
+      "color": "#F59E0B",
+      "label": "案例"
+    },
+    "pitfall": {
+      "color": "#EF4444",
+      "label": "误区"
+    },
+    "practice": {
+      "color": "#10B981",
+      "label": "练习"
+    },
+    "conclusion": {
+      "color": "#8B5CF6",
+      "label": "结论"
+    },
+    "think": {
+      "color": "#0EA5E9",
+      "label": "思考"
+    }
+  },
+  "agents": [
+    {
+      "name": "林老师",
+      "role": "teacher",
+      "color": "#3b82f6",
+      "voice": "aiden",
+      "persona": "讲解清楚、爱用图说话的老师。"
+    },
+    {
+      "name": "小满",
+      "role": "student",
+      "color": "#f59e0b",
+      "voice": "vivian",
+      "persona": "爱提问、会说出常见错误直觉的学生。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "利滚利的曲线",
+      "type": "interactive",
+      "objective": "能说出复利和单利的区别：利息有没有再生利息。",
+      "lines": [
+        {
+          "agentIndex": 0,
+          "text": "今天只讲一件事：复利是什么。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pill",
+              "v": 0
+            },
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "tc",
+              "kind": "concept",
+              "text": "复利是什么"
+            }
+          ],
+          "n": 1
+        },
+        {
+          "agentIndex": 0,
+          "text": "同样存一百块，年利率百分之十，第一种算法每年只按本金算利息，这叫单利。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "w",
+              "v": {
+                "years": 10
+              }
+            },
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "lt",
+              "kind": "concept",
+              "text": "单利：只有本金生利息"
+            }
+          ],
+          "n": 2
+        },
+        {
+          "agentIndex": 0,
+          "text": "第二种算法把利息也加进本金一起算，这叫复利。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "rt",
+              "kind": "concept",
+              "text": "复利：利息也生利息"
+            }
+          ],
+          "n": 3
+        },
+        {
+          "agentIndex": 1,
+          "text": "老师，前几年两条线几乎贴在一起，差别也不大呀？",
+          "cues": [
+            {
+              "r": 0,
+              "t": "cls",
+              "sel": "#early",
+              "add": "on"
+            },
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "c",
+              "kind": "pitfall",
+              "text": "误区：前几年差不多 = 一直差不多"
+            }
+          ],
+          "n": 4
+        },
+        {
+          "agentIndex": 0,
+          "text": "把时间拉到三十年再看。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "clr",
+              "pos": "c"
+            },
+            {
+              "r": 0,
+              "t": "pill",
+              "v": 1
+            },
+            {
+              "r": 0,
+              "t": "cls",
+              "sel": "#early",
+              "remove": "on"
+            },
+            {
+              "r": 0,
+              "t": "w",
+              "v": {
+                "years": 30
+              }
+            }
+          ],
+          "think": "三十年后，两条线会差多少倍？",
+          "n": 5
+        },
+        {
+          "agentIndex": 0,
+          "text": "单利是四百块，复利是一千七百多块，差了四倍多。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "rt",
+              "kind": "conclusion",
+              "text": "30 年：400 对 1745"
+            }
+          ],
+          "n": 6
+        },
+        {
+          "agentIndex": 0,
+          "text": "差别不在第一年，在利息又生出的利息。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pin",
+              "text": "复利的差别不在第一年，在“利息又生出的利息”"
+            }
+          ],
+          "n": 7
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "动手：拖到翻倍那一年",
+      "type": "interactive",
+      "objective": "能通过操作找到本金翻倍的年份。",
+      "lines": [
+        {
+          "agentIndex": 1,
+          "text": "老师，那一百块要存多少年才能翻倍呢？",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pill",
+              "v": 0
+            }
+          ],
+          "n": 8
+        },
+        {
+          "agentIndex": 0,
+          "text": "你来试。年利率百分之十，拖动滑块，找到本金第一次超过两百的那一年。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "tc",
+              "kind": "practice",
+              "text": "找到第一次超过 200 的年份"
+            }
+          ],
+          "n": 9
+        },
+        {
+          "agentIndex": 0,
+          "text": "请先点暂停，做完再继续。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "stk",
+              "pos": "tc",
+              "kind": "practice",
+              "text": "先点暂停，再动手"
+            }
+          ],
+          "practice": {
+            "prompt": "拖动滑块，找到第一次超过 200 的年份",
+            "sec": 30
+          },
+          "n": 10
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "七十二法则",
+      "type": "interactive",
+      "objective": "能用七十二法则估算翻倍年数。",
+      "lines": [
+        {
+          "agentIndex": 1,
+          "text": "是第八年！可每次都要一年一年去试吗？",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pill",
+              "v": 0
+            },
+            {
+              "r": 0,
+              "t": "cls",
+              "sel": "#answer",
+              "add": "on"
+            }
+          ],
+          "n": 11
+        },
+        {
+          "agentIndex": 0,
+          "text": "不用。记一个估算：七十二除以年利率的数字，约等于翻倍年数。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pill",
+              "v": 1
+            },
+            {
+              "r": 0,
+              "t": "cls",
+              "sel": "#formula",
+              "add": "on"
+            }
+          ],
+          "n": 12
+        },
+        {
+          "agentIndex": 0,
+          "text": "七十二除以十约等于七，和你拖出来的第八年很接近。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "cls",
+              "sel": "#calc",
+              "add": "on"
+            }
+          ],
+          "n": 13
+        },
+        {
+          "agentIndex": 0,
+          "text": "以后看到任何增长率，都可以先这样估一下。",
+          "cues": [
+            {
+              "r": 0,
+              "t": "pin",
+              "text": "看到增长率，先用 72 除一下，估出翻倍要几年"
+            }
+          ],
+          "n": 14
+        }
+      ]
+    }
+  ]
+}

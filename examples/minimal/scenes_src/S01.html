@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S01</title>
+<style>
+/* 版面预留：上方 0–60px 给贴纸，下方 385–450px 给 pin 通栏，图表只画在中间，三者互不遮挡 */
+body{background:#fff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#1E293B}
+.s-title{height:52px;display:flex;align-items:center;padding:0 22px;font-size:21px;font-weight:800}
+.s-art{position:absolute;left:0;top:52px;width:1000px;height:450px;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1000px;height:450px}
+svg{width:100%;height:100%;display:block}
+.ax{font-size:14px;fill:#64748B;font-weight:700}
+#simple,#compound{fill:none;stroke-width:6;stroke-linecap:round}
+#simple{stroke:#94A3B8}#compound{stroke:#0EA5E9}
+#early{fill:#FEF3C7;opacity:0;transition:opacity .5s}#early.on{opacity:.9}
+.s-pills{position:absolute;left:0;top:502px;width:1000px;height:60px;display:flex;align-items:center;justify-content:center;gap:14px}
+.s-pills span{border:2px solid #E5E7EB;border-radius:999px;padding:6px 18px;font-weight:700;color:#64748B;transition:all .4s}
+.s-pills span.on{background:#E0F2FE;border-color:#0EA5E9;color:#0369A1;transform:translateY(-3px) scale(1.08)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="s-title">利滚利的曲线</div>
+  <div class="s-art">
+    <div class="cam">
+      <svg viewBox="0 0 1000 450">
+        <rect id="early" x="80" y="90" width="270" height="260" rx="12"/>
+        <path d="M80,90 V350 H940" fill="none" stroke="#CBD5E1" stroke-width="3"/>
+        <path id="simple"/><path id="compound"/>
+        <circle id="dotS" r="8" fill="#94A3B8"/><circle id="dotC" r="9" fill="#0EA5E9"/>
+        <text class="ax" x="80" y="374">第 0 年</text><text class="ax" x="880" y="374">第 30 年</text>
+        <text class="ax" id="valS" fill="#64748B"></text><text class="ax" id="valC" fill="#0369A1"></text>
+      </svg>
+    </div>
+    <div class="stickers"></div>
+  </div>
+  <div class="s-pills"><span>先看前十年</span><span>再看三十年</span></div>
+</div>
+<script type="application/json" id="scene-data">/*__SCENE_DATA__*/</script>
+<script>
+(function () {
+  var cur = 0, raf, X = function (y) { return 80 + y / 30 * 860; }, Y = function (v) { return 350 - (v - 100) / 1700 * 260; };
+  function path(fn, n) { var d = ''; for (var i = 0; i <= 60; i++) { var y = n * i / 60; d += (i ? 'L' : 'M') + X(y).toFixed(1) + ',' + Y(fn(y)).toFixed(1); } return d; }
+  var simple = function (y) { return 100 + 10 * y; }, comp = function (y) { return 100 * Math.pow(1.1, y); };
+  function paint(n) {
+    document.getElementById('simple').setAttribute('d', path(simple, n)); document.getElementById('compound').setAttribute('d', path(comp, n));
+    var s = document.getElementById('dotS'), c = document.getElementById('dotC'); s.setAttribute('cx', X(n)); s.setAttribute('cy', Y(simple(n))); c.setAttribute('cx', X(n)); c.setAttribute('cy', Y(comp(n)));
+    var vs = document.getElementById('valS'), vc = document.getElementById('valC'); vs.style.display = vc.style.display = n < 0.5 ? 'none' : ''; vs.textContent = Math.round(simple(n)); vs.setAttribute('x', X(n) + 14); vs.setAttribute('y', Y(simple(n)) + 5); vc.textContent = Math.round(comp(n)); vc.setAttribute('x', X(n) - 14 - String(Math.round(comp(n))).length * 9); vc.setAttribute('y', Y(comp(n)) - 12);
+  }
+  window.SceneHooks = {
+    reset: function () { cancelAnimationFrame(raf); cur = 0; paint(0); },
+    set: function (p, instant) {
+      if (typeof p.years !== 'number') return; cancelAnimationFrame(raf);
+      if (instant) { cur = p.years; paint(cur); return; }
+      var from = cur, t0 = performance.now();
+      (function step(now) { var q = Math.min(1, Math.max(0, (now - t0) / 2500)), e = 1 - Math.pow(1 - q, 3); cur = from + (p.years - from) * e; paint(cur); if (q < 1) raf = requestAnimationFrame(step); })(t0);
+    }
+  };
+})();
+</script>
+<script>
+/*__RUNTIME__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S02</title>
+<style>
+body{background:#fff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#1E293B}
+.s-title{height:52px;display:flex;align-items:center;padding:0 22px;font-size:21px;font-weight:800}
+.s-art{position:absolute;left:0;top:52px;width:1000px;height:450px;overflow:hidden}
+.panel{position:absolute;left:150px;top:60px;width:700px;text-align:center}
+.big{font-size:86px;font-weight:900;color:#0EA5E9;font-variant-numeric:tabular-nums;transition:color .3s}
+.big.hit{color:#10B981}.yr{font-size:26px;font-weight:800;margin:6px 0 18px}
+input[type=range]{width:100%;accent-color:#10B981}
+.tip{margin-top:18px;font-size:18px;font-weight:700;color:#64748B}
+.stickers{position:absolute;inset:0;pointer-events:none}
+.s-pills{position:absolute;left:0;top:502px;width:1000px;height:60px;display:flex;align-items:center;justify-content:center;gap:14px}
+.s-pills span{border:2px solid #E5E7EB;border-radius:999px;padding:6px 18px;font-weight:700;color:#64748B;transition:all .4s}
+.s-pills span.on{background:#D1FAE5;border-color:#10B981;color:#047857}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="s-title">动手：拖到翻倍那一年</div>
+  <div class="s-art">
+    <div class="panel">
+      <div class="big" id="val">100</div>
+      <div class="yr">第 <span id="yr">0</span> 年</div>
+      <input type="range" id="rng" min="0" max="15" step="1" value="0" aria-label="年份">
+      <div class="tip" id="tip">本金 100，年利率 10%</div>
+    </div>
+    <div class="stickers"></div>
+  </div>
+  <div class="s-pills"><span>动手练习</span></div>
+</div>
+<script type="application/json" id="scene-data">/*__SCENE_DATA__*/</script>
+<script>
+(function () {
+  var rng = document.getElementById('rng');
+  function paint(y) { var v = Math.round(100 * Math.pow(1.1, y)); document.getElementById('val').textContent = v; document.getElementById('yr').textContent = y; rng.value = y; var hit = v >= 200; document.getElementById('val').classList.toggle('hit', hit); document.getElementById('tip').textContent = hit ? '翻倍了！' : '本金 100，年利率 10%'; return hit; }
+  rng.oninput = function () { var y = +rng.value; if (paint(y) && (y === 8) && window.SceneRuntime) SceneRuntime.practiceDone(); };
+  window.SceneHooks = {reset: function () { paint(0); }, set: function (p) { if (typeof p.year === 'number') paint(p.year); }, practiceStart: function () {}};
+})();
+</script>
+<script>
+/*__RUNTIME__*/
+</script>
+</body>
+</html>

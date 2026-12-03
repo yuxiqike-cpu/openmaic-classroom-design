@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S01</title>
+<style>
+/* 本幕样式：颜色一律引用 course.json 的 colorSystem，全课统一 */
+body{background:#fff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:#1E293B}
+.s-title{height:52px;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:21px;font-weight:800}
+.s-art{position:absolute;left:0;top:52px;width:1000px;height:450px;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1000px;height:450px}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.s-pills{position:absolute;left:0;top:502px;width:1000px;height:60px;display:flex;align-items:center;justify-content:center;gap:14px}
+.s-pills span{border:2px solid #E5E7EB;border-radius:999px;padding:6px 18px;font-weight:700;color:#64748B;transition:all .4s}
+.s-pills span.on{background:#FEF3C7;border-color:#F59E0B;color:#92400E;transform:translateY(-3px) scale(1.08)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="s-title">幕标题（由 HTML 文字呈现，不要画进底图）</div>
+  <div class="s-art">
+    <!-- 故事场景底图：生图工具产出、不含任何文字；文件放 images/，这里写 __IMG:文件名__ -->
+    <div class="cam"><img alt="" src="__IMG:S01_main.jpg__"></div>
+    <!-- 标题、对话气泡、数值牌等文字一律由 stk 贴纸或本页 HTML 叠加，随台词弹出 -->
+    <div class="stickers"></div>
+  </div>
+  <div class="s-pills"><span>关键词1</span><span>关键词2</span><span>关键词3</span></div>
+</div>
+<script type="application/json" id="scene-data">/*__SCENE_DATA__*/</script>
+<script>
+/* 可选：图表 / 机关 / 练习的状态驱动逻辑。自动演示(cues 的 t:"w")和用户点击都走 set()。 */
+window.SceneHooks = {
+  reset: function () {},
+  set: function (patch, instant) {},
+  practiceStart: function (lineIndex) { /* 练习开始；学生做完后调用 SceneRuntime.practiceDone() */ }
+};
+</script>
+<script>
+/*__RUNTIME__*/
+</script>
+</body>
+</html>

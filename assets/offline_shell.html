@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离线验收版</title>
+<style>
+:root{--bg:#FFFBF2;--card:#fff;--line:#E8DFD1;--ink:#1E293B;--sub:#64748B;--acc:#0EA5E9;--go:#10B981;--gold:#F59E0B}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:grid;grid-template-columns:264px minmax(0,1fr) 320px;grid-template-rows:52px minmax(0,1fr);height:100vh}
+#app.notoc{grid-template-columns:0 minmax(0,1fr) 320px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:2px solid var(--line)}
+header b{font-size:17px}header span{color:var(--sub);font-size:12.5px}.sp{flex:1}
+.hb{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13.5px}
+#toc{overflow:hidden;border-right:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-width:0}
+.prog{padding:14px 16px 10px;border-bottom:2px solid var(--line)}.bar{height:10px;background:#F3EEE4;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--go),var(--acc))}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
+#tocList{overflow:auto;flex:1;padding:8px}
+.sc{width:100%;display:grid;grid-template-columns:36px 1fr auto;gap:6px;align-items:center;border:0;background:none;text-align:left;padding:8px;border-radius:10px;font-size:13px;line-height:1.35}
+.sc:hover{background:#FBF6EC}.sc i{font-style:normal;font-weight:800;color:var(--sub);font-size:11.5px}.sc em{font-style:normal;font-size:11px;color:var(--sub)}
+.sc.cur{background:#E0F2FE;box-shadow:inset 3px 0 0 var(--acc)}.sc.done i{color:var(--go)}
+main{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;padding:12px 16px 10px;gap:10px;overflow:hidden}
+#wrap{flex:none;width:100%;display:flex;justify-content:center}
+#box{position:relative;border-radius:18px;overflow:hidden;background:#fff;border:2px solid var(--line);box-shadow:0 10px 30px rgba(120,100,60,.14)}
+#box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#sub{position:relative;display:flex;align-items:center;gap:12px;min-height:70px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 18px;overflow:hidden}
+#sbar{position:absolute;left:0;top:0;height:3px;background:var(--gold);width:0}
+#who{flex:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;white-space:nowrap}
+#who i,.ln>i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px;font-weight:800}
+#txt{margin:0;font-size:19px;line-height:1.5;font-weight:600}
+#ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ctl button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
+#ctl .pri{background:var(--go);border-color:#059669;color:#fff;min-width:132px}#ctl .pri.on{background:var(--gold);border-color:#B45309}
+#skip{display:none;background:#FEF3C7!important;border-color:var(--gold)!important}
+.spd{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.spd button{border:0!important;border-radius:0!important;font-size:13px!important}.spd button.on{background:var(--ink)!important;color:#fff}
+#pos{margin-left:auto;color:var(--sub);font-size:12.5px;white-space:nowrap}
+#chat{border-left:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+.ch{padding:12px 14px;border-bottom:2px solid var(--line);font-weight:800}
+#chatList{position:relative;overflow:auto;flex:1;padding:8px 10px 60vh}
+.hd{position:sticky;top:-8px;background:#FBF6EC;border-radius:10px;padding:6px 10px;margin:10px 0 6px;font-size:12px;font-weight:800;color:#92400E;z-index:1}
+.th{font-size:12px;color:#0369A1;background:#E0F2FE;border-radius:10px;padding:6px 10px;margin:6px 0 6px 40px;font-weight:600;cursor:pointer}.th.cur{box-shadow:inset 3px 0 0 var(--acc);background:#BAE6FD}
+.ln{display:grid;grid-template-columns:32px 1fr;gap:8px;padding:7px 6px;border-radius:12px;cursor:pointer;opacity:.5}
+.ln.past{opacity:.82}.ln.cur{opacity:1;background:#FFF7E0;box-shadow:inset 3px 0 0 var(--gold)}.ln b{font-size:12.5px}.ln p{margin:2px 0 0;font-size:13.5px;line-height:1.6}
+#modal{position:fixed;inset:0;background:rgba(30,41,59,.45);display:grid;place-items:center;z-index:9}#modal[hidden]{display:none}
+.mb{width:min(900px,94vw);max-height:88vh;background:#fff;border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:2px solid var(--line)}.mh select{margin-left:auto;font:inherit;font-size:13px;max-width:420px}
+.mc{overflow:auto;padding:16px 20px 24px;font-size:13.5px;line-height:1.65}.mc h4{margin:14px 0 6px;color:#92400E}
+.mc table{width:100%;border-collapse:collapse}.mc td{padding:4px 8px;border-bottom:1px solid #F3EEE4;vertical-align:top}.mc td:first-child{white-space:nowrap;color:var(--acc);font-weight:700;width:80px}
+@media (max-width:1100px){#app,#app.notoc{grid-template-columns:0 minmax(0,1fr) 0}#chat{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><button class="hb" id="bToc">☰ 目录</button><b id="hTitle"></b><span id="hMeta"></span><div class="sp"></div><button class="hb" id="bRev">讲师审阅</button></header>
+  <aside id="toc"><div class="prog"><div class="bar"><i id="gbar"></i></div><div class="tm"><span id="gtime">00:00</span><span id="gtotal"></span></div></div><div id="tocList"></div></aside>
+  <main>
+    <div id="wrap"><div id="box"><iframe id="frame" title="幕页面" sandbox="allow-scripts"></iframe></div></div>
+    <div id="sub"><i id="sbar"></i><span id="who"></span><p id="txt"></p></div>
+    <div id="ctl"><button id="bPrev">‹ 上一句</button><button id="bPlay" class="pri">▶ 开始演示</button><button id="bNext">下一句 ›</button><button id="bRe">↺ 从头播放</button><button id="skip">⏭ 跳过练习</button>
+      <div class="spd" id="spd"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div><span id="pos"></span></div>
+  </main>
+  <aside id="chat"><div class="ch">课堂对话</div><div id="chatList"></div></aside>
+</div>
+<div id="modal" hidden><div class="mb"><div class="mh"><b>讲师审阅</b><select id="msel"></select><button class="hb" id="mclose">关闭</button></div><div class="mc" id="mc"></div></div></div>
+<script type="application/json" id="offline-data">/*__OFFLINE_DATA__*/</script>
+<script>
+/* 离线验收壳：用 iframe(srcdoc) 加载与 OpenMAIC 课堂包里逐字节相同的幕页面，
+   并按与平台相同的顺序执行同一份 actions（widget_setState 等 0.3 秒，speech 等其时长）。 */
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('offline-data').textContent), SC = D.scenes, AG = D.agents, SPC = D.secPerChar || 0.21;
+  var $ = function (s) { return document.querySelector(s); };
+  var el = function (t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+  var fmt = function (s) { s = Math.max(0, Math.floor(s)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
+  var frame = $('#frame'), st = {si: 0, ai: 0, remain: 0, total: 0, playing: false, speed: 1, ready: false, ended: false, started: false, waitPractice: false};
+  var THINKING = {thinkState: 1, think: 1, thinkTick: 1}, PRACTICING = {practiceState: 1, practice: 1, practiceTick: 1};
+  function actDur(s, i) { var a = s.actions[i], m = s.meta[i]; if (a.type !== 'speech') return 0.3; if (m.k === 'line') return (s.durs && s.durs[m.li]) || Math.max(2, a.text.length * SPC); return m.sec; }
+  var total = 0; SC.forEach(function (s) { s.start = total; s.at = []; var t = 0; s.actions.forEach(function (a, i) { s.at[i] = t; t += actDur(s, i); }); s.dur = t; total += t; });
+  $('#hTitle').textContent = D.title; $('#hMeta').textContent = (D.audience || '') + ' · 离线验收版（与 OpenMAIC 包同源）'; $('#gtotal').textContent = fmt(total); document.title = D.title + '｜离线验收版';
+  SC.forEach(function (s, si) {
+    var b = el('button', 'sc', '<i>' + s.id + '</i><span>' + esc(s.title) + '</span><em>' + fmt(s.start) + '</em>'); b.onclick = function () { seek(si, 0); }; s.el = b; $('#tocList').appendChild(b);
+    $('#chatList').appendChild(el('div', 'hd', s.id + ' · ' + esc(s.title)));
+    s.lines.forEach(function (l, li) { if (l.think) { var th = el('div', 'th', '思考留白：' + esc(l.think)); th.onclick = function () { seek(si, li, 'thinkState'); }; l.thEl = th; $('#chatList').appendChild(th); } var a = AG[l.agentIndex], e = el('div', 'ln', '<i style="background:' + a.color + '">' + esc(a.name.slice(-1)) + '</i><div><b style="color:' + a.color + '">' + esc(a.name) + '</b><p>' + esc(l.text) + '</p></div>'); e.onclick = function () { seek(si, li); }; l.el = e; $('#chatList').appendChild(e); });
+  });
+  function fit() { var m = $('main'), ah = m.clientHeight - 22 - $('#sub').offsetHeight - $('#ctl').offsetHeight - 20, k = Math.max(.2, Math.min($('#wrap').clientWidth / 1000, ah / 562.5)); $('#box').style.width = 1000 * k + 'px'; $('#box').style.height = 562.5 * k + 'px'; }
+  addEventListener('resize', fit);
+  function post(m) { try { frame.contentWindow.postMessage(m, '*'); } catch (e) {} }
+  /* 把倍速和暂停状态同步给幕页面：暂停、切页、幕页面就绪时都会调用，避免暂停时动画偷跑 */
+  function sync() { if (!st.ready) return; post({type: 'OFFLINE_SPEED', speed: st.speed}); post({type: 'OFFLINE_PAUSE', paused: !st.playing}); }
+  function load(si, then) { st.ready = false; st.onReady = then; frame.srcdoc = SC[si].html; }
+  addEventListener('message', function (e) {
+    if (e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.type === 'SCENE_READY') { st.ready = true; sync(); if (st.onReady) { var f = st.onReady; st.onReady = null; f(); } }
+    else if (e.data.type === 'PRACTICE_DONE' && st.waitPractice) { endPractice(0.6); refresh(); }
+  });
+  function curLine() { var s = SC[st.si], li = 0; for (var i = 0; i <= st.ai && i < s.meta.length; i++) if (s.meta[i].li != null) li = s.meta[i].li; return li; }
+  function begin() { var s = SC[st.si], a = s.actions[st.ai], m = s.meta[st.ai]; st.total = st.remain = actDur(s, st.ai); st.waitPractice = false; st.started = true;
+    if (a.type === 'widget_setState') post({type: 'SET_WIDGET_STATE', state: a.state, content: a.content});
+    if (m.k === 'practice' || (m.k === 'practiceTick' && m.i === 1)) st.waitPractice = true; refresh(); }
+  /* 练习结束（做完或跳过）：ticks 降级模式下跳过剩余的练习占位动作 */
+  function endPractice(delay) { var s = SC[st.si], li = s.meta[st.ai].li; st.waitPractice = false; while (st.ai + 1 < s.meta.length && s.meta[st.ai + 1].k === 'practiceTick' && s.meta[st.ai + 1].li === li) st.ai++; st.total = st.remain = delay; }
+  function next() { var s = SC[st.si]; if (st.ai + 1 < s.actions.length) { st.ai++; begin(); } else if (st.si + 1 < SC.length) { st.si++; st.ai = 0; st.started = false; refresh(); load(st.si, begin); } else { st.playing = false; st.ended = true; refresh(); } }
+  function seek(si, li, kind) { st.ended = false; var s = SC[si], ai = 0; for (var i = 0; i < s.meta.length; i++) if (s.meta[i].k === (kind || 'state') && s.meta[i].li === li) { ai = i; break; } var same = si === st.si && st.ready; st.si = si; st.ai = ai; st.started = false; refresh(); if (same) begin(); else load(si, begin); }
+  var lastEl = null;
+  function refresh() {
+    var s = SC[st.si], a = s.actions[st.ai], m = s.meta[st.ai], li = curLine(), l = s.lines[li], ag = AG[l.agentIndex];
+    SC.forEach(function (x, i) { x.el.classList.toggle('cur', i === st.si); x.el.classList.toggle('done', i < st.si); });
+    var thinking = !!THINKING[m.k], practicing = !!PRACTICING[m.k], focus = thinking && l.thEl ? l.thEl : l.el;
+    if (lastEl !== focus) { SC.forEach(function (x) { x.lines.forEach(function (y) { y.el.classList.toggle('cur', y.el === focus); y.el.classList.toggle('past', y.n < l.n); if (y.thEl) y.thEl.classList.toggle('cur', y.thEl === focus); }); }); $('#chatList').scrollTo({top: Math.max(0, focus.offsetTop - $('#chatList').clientHeight * .28), behavior: 'smooth'}); lastEl = focus; }
+    $('#who').innerHTML = '<i style="background:' + ag.color + '">' + esc(ag.name.slice(-1)) + '</i>' + esc(ag.name);
+    /* 思考 / 练习阶段（含 ticks 降级模式的占位动作）只显示提示，不提前显示下一句台词 */
+    $('#txt').textContent = thinking ? '（思考留白 ' + m.sec + ' 秒）' + (l.think || '') : practicing ? '（动手练习）做完自动继续；线上平台会在 ' + m.sec + ' 秒后继续，请提醒学生先暂停' : l.text;
+    $('#who').style.visibility = thinking || practicing ? 'hidden' : 'visible';
+    $('#skip').style.display = st.waitPractice ? 'inline-block' : 'none';
+    var b = $('#bPlay'); b.textContent = st.ended ? '↻ 重新演示' : st.playing ? 'Ⅱ 暂停' : '▶ 开始演示'; b.classList.toggle('on', st.playing);
+    $('#pos').textContent = s.id + ' · 第 ' + (li + 1) + '/' + s.lines.length + ' 句 · 动作 ' + (st.ai + 1) + '/' + s.actions.length; prog(); sync();
+  }
+  function prog() { var s = SC[st.si], loc = s.at[st.ai] + (st.total - st.remain); $('#gbar').style.width = (s.start + loc) / total * 100 + '%'; $('#gtime').textContent = fmt(s.start + loc); $('#sbar').style.width = loc / s.dur * 100 + '%'; }
+  var last = 0;
+  function tick(now) { var dt = last ? Math.min(.2, (now - last) / 1000) : 0; last = now; if (st.playing && st.ready && st.started) { if (!st.waitPractice) st.remain -= dt * st.speed; prog(); if (st.remain <= 0 && !st.waitPractice) next(); } requestAnimationFrame(tick); }
+  $('#bPlay').onclick = function () { if (st.ended) { st.ended = false; st.playing = true; seek(0, 0); return; } st.playing = !st.playing; if (st.playing && !st.started) begin(); refresh(); };
+  $('#bRe').onclick = function () { st.playing = true; seek(0, 0); };
+  $('#bPrev').onclick = function () { var li = curLine(); if (li > 0) seek(st.si, li - 1); else if (st.si > 0) seek(st.si - 1, SC[st.si - 1].lines.length - 1); else seek(0, 0); };
+  $('#bNext').onclick = function () { var li = curLine(); if (li + 1 < SC[st.si].lines.length) seek(st.si, li + 1); else if (st.si + 1 < SC.length) seek(st.si + 1, 0); };
+  $('#skip').onclick = function () { if (st.waitPractice) { endPractice(0); refresh(); } };
+  [].forEach.call($('#spd').children, function (b) { b.onclick = function () { st.speed = +b.dataset.s; [].forEach.call($('#spd').children, function (x) { x.classList.toggle('on', x === b); }); sync(); }; });
+  $('#bToc').onclick = function () { $('#app').classList.toggle('notoc'); setTimeout(fit, 50); };
+  function review(si) { var s = SC[si], rows = s.actions.map(function (a, i) { var m = s.meta[i], d = a.type === 'speech' ? (m.k === 'line' ? AG[s.lines[m.li].agentIndex].name + '：' + esc(a.text.slice(0, 40)) + (a.text.length > 40 ? '…' : '') : m.k === 'think' ? '思考留白 ' + m.sec + ' 秒' : '练习计时 ' + m.sec + ' 秒') : (m.k === 'thinkTick' ? '[思考占位 ' + m.i + '/' + m.n + '] ' : m.k === 'practiceTick' ? '[练习占位 ' + m.i + '/' + m.n + '] ' : '') + 'widget_setState ' + esc(JSON.stringify(a.state)); return '<tr><td>' + s.at[i].toFixed(1) + 's</td><td>' + a.type + '</td><td>' + d + '</td></tr>'; }).join('');
+    var cues = s.lines.map(function (l, li) { return (l.cues || []).map(function (c) { return '<tr><td>第 ' + (li + 1) + ' 句 ' + Math.round(c.r * 100) + '%</td><td>' + c.t + '</td><td>' + esc(JSON.stringify(c.v !== undefined ? c.v : c.text || c.sel || '')) + '</td></tr>'; }).join(''); }).join('');
+    $('#mc').innerHTML = '<h4>教学目标</h4><div>' + esc(s.objective || '') + '</div><h4>逐字稿</h4>' + s.lines.map(function (l) { return (l.think ? '<p style="color:#0369A1">[思考留白] ' + esc(l.think) + '</p>' : '') + '<p><b style="color:' + AG[l.agentIndex].color + '">' + esc(AG[l.agentIndex].name) + '</b>　' + esc(l.text) + '</p>'; }).join('') + '<h4>平台动作序列（与课堂包一致）</h4><table>' + rows + '</table><h4>句内画面动作</h4><table>' + cues + '</table>'; }
+  $('#msel').innerHTML = SC.map(function (s, i) { return '<option value="' + i + '">' + s.id + '｜' + esc(s.title) + '</option>'; }).join(''); $('#msel').onchange = function () { review(+this.value); };
+  $('#bRev').onclick = function () { $('#msel').value = st.si; review(st.si); $('#modal').hidden = false; }; $('#mclose').onclick = function () { $('#modal').hidden = true; };
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); } else if (e.key === 'ArrowRight') $('#bNext').click(); else if (e.key === 'ArrowLeft') $('#bPrev').click(); });
+  window.Offline = {state: st, data: D, seek: seek};
+  fit(); refresh(); load(0, function () { if (st.playing) begin(); }); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
