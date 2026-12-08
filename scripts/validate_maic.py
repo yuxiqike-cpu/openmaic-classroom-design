@@ -10,10 +10,11 @@ ID_RE = re.compile(r'^action_[A-Za-z0-9]{8}$')
 ACTION_TYPES = {'speech', 'spotlight', 'laser', 'play_video', 'discussion', 'widget_highlight', 'widget_setState',
                 'widget_annotation', 'widget_reveal', 'wb_open', 'wb_draw_text', 'wb_draw_shape', 'wb_draw_chart',
                 'wb_draw_latex', 'wb_draw_table', 'wb_draw_line', 'wb_draw_code', 'wb_edit_code', 'wb_clear', 'wb_delete', 'wb_close'}
-SILENT = ('（思考留白）', '（动手练习时间）')
+OLD_SILENT = ('（思考留白）', '（动手练习时间）')   # v3.1 写法：平台配音会读出来，已废弃
+HTML_BUDGET_KB = 150
 
 
-def validate(zip_path, scenes_dir=None):
+def validate(zip_path, scenes_dir=None, allow=()):
     errs, warns = [], []
     try:
         z = zipfile.ZipFile(zip_path)
@@ -27,8 +28,13 @@ def validate(zip_path, scenes_dir=None):
         m = json.loads(raw.decode('utf-8'))
     except Exception as e:
         return [f'manifest.json 不是合法 JSON：{e}'], warns
-    if len(raw) > 6 * 1024 * 1024:
-        warns.append(f'manifest.json {len(raw) / 1e6:.1f} MB，过大可能导入超时（实测 2 MB 时首次导入超时过一次）')
+    try:
+        html_kb = sum(len((s.get('content') or {}).get('html', '').encode()) for s in json.loads(raw.decode('utf-8')).get('scenes', [])) / 1024
+    except Exception:
+        html_kb = 0
+    if html_kb > HTML_BUDGET_KB:
+        warns.append(f'全课幕页面 HTML {html_kb:.0f} KB，超过 {HTML_BUDGET_KB} KB：平台保存整课可能超时或返回 502，网页会误报「无效文件」。'
+                     '用两段式导入（references/platform_ops.md 第 2 节），或把运行时外链、拆包')
     if m.get('formatVersion') != 1:
         errs.append('formatVersion 应为 1')
     for k in ('stage', 'agents', 'scenes', 'mediaIndex'):
@@ -64,20 +70,25 @@ def validate(zip_path, scenes_dir=None):
         if not isinstance(html, str) or not html.lstrip().lower().startswith('<!doctype html'):
             errs.append(f'{tag} content.html 缺失或不是完整网页')
             continue
+        skeleton = 'data-skeleton="1"' in html
         if c.get('type') != 'interactive' or 'widgetType' not in c or (c.get('widgetConfig') or {}).get('type') is None:
             errs.append(f'{tag} content 缺少 type / widgetType / widgetConfig.type')
         stripped = re.sub(r'data:[a-z]+/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+', '', html)
+        for u in allow:
+            stripped = stripped.replace(u, '')
         if re.search(r'(?:src|href)\s*=\s*["\']\s*(?:https?:)?//|url\(\s*["\']?(?:https?:)?//|@import\s+["\']?https?:', stripped, re.I):
             errs.append(f'{tag} 幕页面含外链')
         if 'speechSynthesis' in stripped:
             errs.append(f'{tag} 幕页面使用了 speechSynthesis')
-        if 'SET_WIDGET_STATE' not in stripped:
+        if not skeleton and 'SET_WIDGET_STATE' not in stripped and not allow:
             errs.append(f'{tag} 幕页面没有监听 SET_WIDGET_STATE，画面无法与配音同步')
         if '__IMG:' in stripped or '/*__SCENE_DATA__*/' in stripped or '/*__RUNTIME__*/' in stripped:
             errs.append(f'{tag} 幕页面还有未替换的占位符')
         sd = re.search(r'<script type="application/json" id="scene-data">(.*?)</script>', html, re.S)
         data = None
-        if not sd:
+        if skeleton:
+            pass
+        elif not sd:
             errs.append(f'{tag} 幕页面缺少 scene-data')
         else:
             try:
@@ -101,18 +112,22 @@ def validate(zip_path, scenes_dir=None):
             if a.get('type') not in ACTION_TYPES:
                 errs.append(f'{tag} 动作类型未知：{a.get("type")}')
             if a.get('type') == 'speech':
-                if not (a.get('text') or '').strip():
-                    errs.append(f'{tag} 第 {j + 1} 个动作 speech 文本为空')
                 ref = a.get('audioRef')
+                silent = not (a.get('text') or '').strip()
+                if silent and not ref:
+                    errs.append(f'{tag} 第 {j + 1} 个动作 speech 文本为空且没有静音音频')
                 if ref:
                     media_used.add(ref)
                     if ref not in names:
                         errs.append(f'{tag} audioRef 指向的文件不在包里：{ref}')
                     if ref not in m['mediaIndex']:
                         errs.append(f'{tag} audioRef 未登记到 mediaIndex：{ref}')
-                if a.get('text') in SILENT:
-                    if not ref:
-                        errs.append(f'{tag} 留白 / 练习计时的 speech 必须带静音音频 audioRef')
+                if a.get('text') in OLD_SILENT:
+                    errs.append(f'{tag} 留白写成了「{a["text"]}」：平台「重新生成全部配音」会把它读出来。改用一个空格作文字')
+                    continue
+                if silent:
+                    if a.get('text') != ' ':
+                        warns.append(f'{tag} 静音 speech 的文字建议是一个空格（空字符串时平台字幕会显示上一句的旧文字）')
                     continue
                 prev = acts[j - 1] if j else {}
                 if prev.get('type') != 'widget_setState' or (prev.get('state') or {}).get('line') != expect_line:
@@ -122,6 +137,15 @@ def validate(zip_path, scenes_dir=None):
             elif a.get('type') == 'widget_setState' and not isinstance(a.get('state'), dict):
                 errs.append(f'{tag} widget_setState 缺少 state')
         if data:
+            lead = data.get('leadIndex', 0)
+            if data.get('dub') == 'platform':
+                ags = data.get('agents', [])
+                for k, l in enumerate(data.get('lines', [])):
+                    ai = l.get('agentIndex', 0)
+                    if ai != lead and ai < len(ags) and not l.get('text', '').startswith(ags[ai]['name']):
+                        errs.append(f'{tag} 第 {k + 1} 句是 {ags[ai]["name"]} 说的，平台单音色配音时要以「{ags[ai]["name"]}说：」开头')
+                    if ai == lead and re.match(r'^\S{1,6}说：', l.get('text', '')) and l['text'].startswith(ags[lead]['name']):
+                        warns.append(f'{tag} 第 {k + 1} 句是主讲说的，不需要加前缀')
             if [l.get('text') for l in data.get('lines', [])] != lines:
                 errs.append(f'{tag} scene-data 的台词与 actions 的 speech 不一致')
             if len(data.get('speakers', [])) != len(lines):
