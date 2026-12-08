@@ -3,7 +3,7 @@
   "audience": "初中生",
   "minutes": 1.9,
   "mode": "practice",
-  "thinkSec": 15,
+  "thinkSec": 10,
   "description": "三幕最小示例：图表动画 + 思考留白，动手练习（放在幕末），结论揭晓。",
   "colorSystem": {
     "concept": {
@@ -37,7 +37,8 @@
       "role": "teacher",
       "color": "#3b82f6",
       "voice": "aiden",
-      "persona": "讲解清楚、爱用图说话的老师。"
+      "persona": "讲解清楚、爱用图说话的老师。",
+      "lead": true
     },
     {
       "name": "小满",
@@ -168,14 +169,14 @@
               "t": "stk",
               "pos": "rt",
               "kind": "conclusion",
-              "text": "30 年：400 对 1745"
+              "text": "单利四百，复利一千七百多"
             }
           ],
           "n": 6
         },
         {
           "agentIndex": 0,
-          "text": "差别不在第一年，在利息又生出的利息。",
+          "text": "记住这一句：复利的差别不在第一年，在利息又生出的利息。",
           "cues": [
             {
               "r": 0,
@@ -296,7 +297,7 @@
         },
         {
           "agentIndex": 0,
-          "text": "以后看到任何增长率，都可以先这样估一下。",
+          "text": "以后看到增长率，先用七十二除一下，估出翻倍要几年。",
           "cues": [
             {
               "r": 0,
