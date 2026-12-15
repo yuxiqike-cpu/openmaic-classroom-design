@@ -25,6 +25,10 @@ openmaic-classroom-design/
 
 `pack_maic.py`、`validate_maic.py` 只依赖 Python 3 标准库。`beat_review.py` 的 DOM 体检和截图需要 `playwright`（`pip install playwright && playwright install chromium`），关键帧去重建议装 `Pillow`；没有时可用 `--no-browser` 只出对照表。
 
+## 子技能：数学改错课堂
+
+`math-correction/` 是一个可以单独使用的子技能：给出孩子的数学作业或错题，做一堂逐题改错、每个知识点配同类新题、最后综合闯关的互动课。入口是 `math-correction/SKILL.md`，示例在 `math-correction/examples/line-angle/`。主技能判断到是数学改错课时会转到它。
+
 ## 试一下
 
 ```
